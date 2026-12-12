@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: nuri
+  profiles:
+    default: local

@@ -1,0 +1,19 @@
+spring:
+  datasource:
+#    TODO: AWS KMS 와 같은 암호화
+    url: jdbc:postgresql://localhost:5432/nuri
+    username: nuri
+    password: nuri_local_password
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+logging:
+  level:
+    org.hibernate.SQL: debug
