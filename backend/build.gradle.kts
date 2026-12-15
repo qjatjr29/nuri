@@ -42,7 +42,7 @@ dependencies {
 	testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
 
-// Kotest
+	// Kotest
 	testImplementation("io.kotest:kotest-runner-junit5:6.2.7")
 	testImplementation("io.kotest:kotest-assertions-core:6.2.7")
 	testImplementation("io.kotest:kotest-extensions-spring:6.2.7")

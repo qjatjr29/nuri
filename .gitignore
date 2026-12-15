@@ -184,3 +184,5 @@ gradle-app.setting
 .idea
 HELP.md
 
+
+.env
