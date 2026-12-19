@@ -37,11 +37,17 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-flyway")
 	runtimeOnly("org.flywaydb:flyway-database-postgresql")
 
+	// bcrypt
+	implementation("org.springframework.security:spring-security-crypto")
+
 	// Test
+	testImplementation("org.springframework.boot:spring-boot-testcontainers")
+	testImplementation("org.testcontainers:testcontainers-junit-jupiter")
+	testImplementation("org.testcontainers:testcontainers-postgresql")
 	testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
-
+	testImplementation("io.mockk:mockk:1.14.13")
 	// Kotest
 	testImplementation("io.kotest:kotest-runner-junit5:6.2.7")
 	testImplementation("io.kotest:kotest-assertions-core:6.2.7")
