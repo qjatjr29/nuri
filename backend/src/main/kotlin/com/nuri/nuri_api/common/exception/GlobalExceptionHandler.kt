@@ -27,7 +27,7 @@ class GlobalExceptionHandler {
         val details = e.bindingResult.fieldErrors.map {
             ApiResponse.FieldErrorDetail(it.field, it.defaultMessage ?: "올바르지 않은 값입니다.")
         }
-        return build(ErrorCode.VALIDATION_FAILED, details = details)
+        return build(CommonErrorCode.VALIDATION_FAILED, details = details)
     }
 
     @ExceptionHandler(ConstraintViolationException::class)
@@ -35,23 +35,23 @@ class GlobalExceptionHandler {
         val details = e.constraintViolations.map {
             ApiResponse.FieldErrorDetail(it.propertyPath.toString(), it.message)
         }
-        return build(ErrorCode.VALIDATION_FAILED, details = details)
+        return build(CommonErrorCode.VALIDATION_FAILED, details = details)
     }
 
     @ExceptionHandler(HttpMessageNotReadableException::class, MethodArgumentTypeMismatchException::class)
     fun handleBadRequest(e: Exception): ResponseEntity<ApiResponse<Nothing>> {
         log.warn("Bad request: {}", e.message)
-        return build(ErrorCode.INVALID_REQUEST)
+        return build(CommonErrorCode.INVALID_REQUEST)
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException::class)
     fun handleMethodNotAllowed(e: HttpRequestMethodNotSupportedException): ResponseEntity<ApiResponse<Nothing>> =
-        build(ErrorCode.METHOD_NOT_ALLOWED)
+        build(CommonErrorCode.METHOD_NOT_ALLOWED)
 
     @ExceptionHandler(Exception::class)
     fun handleUnexpected(e: Exception): ResponseEntity<ApiResponse<Nothing>> {
         log.error("Unhandled exception", e)
-        return build(ErrorCode.INTERNAL_ERROR)
+        return build(CommonErrorCode.INTERNAL_ERROR)
     }
 
     private fun build(
