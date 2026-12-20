@@ -21,3 +21,5 @@ logging:
 nuri:
   dev-seed:
     password: change-me-local
+  content:
+    permissive-media-check: true
