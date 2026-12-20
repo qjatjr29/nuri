@@ -14,6 +14,14 @@ CREATE TABLE users (
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    created_by BIGINT,
+    updated_by BIGINT,
+
+    CONSTRAINT fk_users_created_by
+        FOREIGN KEY (created_by) REFERENCES users(id),
+
+    CONSTRAINT fk_users_updated_by
+        FOREIGN KEY (updated_by) REFERENCES users(id),
 
     CONSTRAINT chk_users_role
         CHECK (role IN ('ADMIN', 'CREATOR', 'USER')),
@@ -38,9 +46,17 @@ CREATE TABLE channels (
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    created_by BIGINT,
+    updated_by BIGINT,
 
     CONSTRAINT fk_channels_creator
-        FOREIGN KEY (creator_id) REFERENCES users(id)
+        FOREIGN KEY (creator_id) REFERENCES users(id),
+
+    CONSTRAINT fk_channels_created_by
+        FOREIGN KEY (created_by) REFERENCES users(id),
+
+    CONSTRAINT fk_channels_updated_by
+        FOREIGN KEY (updated_by) REFERENCES users(id)
 );
 
 
@@ -60,9 +76,17 @@ CREATE TABLE contents (
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    created_by BIGINT,
+    updated_by BIGINT,
 
     CONSTRAINT fk_contents_channel
         FOREIGN KEY (channel_id) REFERENCES channels(id),
+
+    CONSTRAINT fk_contents_created_by
+        FOREIGN KEY (created_by) REFERENCES users(id),
+
+    CONSTRAINT fk_contents_updated_by
+        FOREIGN KEY (updated_by) REFERENCES users(id),
 
     CONSTRAINT chk_contents_type
         CHECK (content_type IN ('IMAGE', 'VIDEO')),
@@ -109,12 +133,20 @@ CREATE TABLE media_assets (
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    created_by BIGINT,
+    updated_by BIGINT,
 
     CONSTRAINT fk_media_assets_content
         FOREIGN KEY (content_id) REFERENCES contents(id),
 
     CONSTRAINT fk_media_assets_source
         FOREIGN KEY (source_asset_id) REFERENCES media_assets(id),
+
+    CONSTRAINT fk_media_assets_created_by
+        FOREIGN KEY (created_by) REFERENCES users(id),
+
+    CONSTRAINT fk_media_assets_updated_by
+        FOREIGN KEY (updated_by) REFERENCES users(id),
 
     CONSTRAINT chk_media_assets_role
         CHECK (
@@ -182,9 +214,18 @@ CREATE TABLE upload_sessions (
     completed_at TIMESTAMPTZ,
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    created_by BIGINT,
+    updated_by BIGINT,
 
     CONSTRAINT fk_upload_sessions_media_asset
         FOREIGN KEY (media_asset_id) REFERENCES media_assets(id),
+
+    CONSTRAINT fk_upload_sessions_created_by
+        FOREIGN KEY (created_by) REFERENCES users(id),
+
+    CONSTRAINT fk_upload_sessions_updated_by
+        FOREIGN KEY (updated_by) REFERENCES users(id),
 
     CONSTRAINT chk_upload_sessions_status
         CHECK (
@@ -223,9 +264,17 @@ CREATE TABLE media_processing_jobs (
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    created_by BIGINT,
+    updated_by BIGINT,
 
     CONSTRAINT fk_processing_jobs_media_asset
         FOREIGN KEY (media_asset_id) REFERENCES media_assets(id),
+
+    CONSTRAINT fk_processing_jobs_created_by
+        FOREIGN KEY (created_by) REFERENCES users(id),
+
+    CONSTRAINT fk_processing_jobs_updated_by
+        FOREIGN KEY (updated_by) REFERENCES users(id),
 
     CONSTRAINT chk_processing_jobs_type
         CHECK (
