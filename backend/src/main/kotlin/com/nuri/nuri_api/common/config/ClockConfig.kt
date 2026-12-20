@@ -1,0 +1,11 @@
+package com.nuri.nuri_api.common.config
+
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import java.time.Clock
+
+@Configuration
+class ClockConfig {
+    @Bean
+    fun clock(): Clock = Clock.systemUTC()
+}
