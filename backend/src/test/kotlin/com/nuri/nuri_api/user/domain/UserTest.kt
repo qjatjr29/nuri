@@ -1,5 +1,6 @@
 package com.nuri.nuri_api.user.domain
 
+import com.nuri.nuri_api.common.exception.BusinessException
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -17,14 +18,11 @@ class UserTest : FunSpec({
         user.email shouldBe "creator@example.com"
     }
 
-    test("닉네임이 비어 있으면 생성할 수 없다") {
-        shouldThrow<IllegalArgumentException> {
-            User.create(
-                email = "a@b.com",
-                passwordHash = "hash",
-                nickname = " ",
-                role = UserRole.USER,
-            )
+    test("닉네임이 비어 있으면 INVALID_NICKNAME 예외가 발생한다") {
+        val e = shouldThrow<BusinessException> {
+            User.create(email = "a@b.com", passwordHash = "hash", nickname = " ", role = UserRole.USER)
         }
+
+        e.errorCode shouldBe UserErrorCode.INVALID_NICKNAME
     }
 })

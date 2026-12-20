@@ -1,8 +1,8 @@
 package com.nuri.nuri_api.user.domain
 
 import com.nuri.nuri_api.common.entity.BaseEntity
+import com.nuri.nuri_api.common.exception.BusinessException
 import jakarta.persistence.*
-
 
 @Entity
 @Table(name = "users")
@@ -46,8 +46,7 @@ class User private constructor(
         protected set
 
     fun changeNickname(nickname: String) {
-        require(nickname.isNotBlank() && nickname.length <= 50) { "nickname must be 1..50 chars" }
-        this.nickname = nickname
+        this.nickname = validNickname(nickname)
     }
 
     fun changeProfileImage(url: String?) {
@@ -61,15 +60,20 @@ class User private constructor(
             nickname: String,
             role: UserRole,
             profileImageUrl: String? = null,
-        ): User {
-            require(nickname.isNotBlank() && nickname.length <= 50) { "nickname must be 1..50 chars" }
-            return User(
-                email = email.trim().lowercase(),
-                passwordHash = passwordHash,
-                nickname = nickname,
-                role = role,
-                profileImageUrl = profileImageUrl,
-            )
+        ): User = User(
+            email = email.trim().lowercase(),
+            passwordHash = passwordHash,
+            nickname = validNickname(nickname),
+            role = role,
+            profileImageUrl = profileImageUrl,
+        )
+
+        private fun validNickname(nickname: String): String {
+            val trimmed = nickname.trim()
+            if (trimmed.isEmpty() || trimmed.length > 50) {
+                throw BusinessException(UserErrorCode.INVALID_NICKNAME)
+            }
+            return trimmed
         }
     }
 }
