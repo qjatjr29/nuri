@@ -285,4 +285,28 @@ class ContentServiceTest : FunSpec({
             pageable.captured.pageNumber shouldBe 0
         }
     }
+
+    context("소유자 조회") {
+        test("소유자는 상태와 관계없이 DRAFT 콘텐츠를 조회할 수 있다") {
+            givenContent(content())
+            givenChannel()
+
+            service.getContentForOwner(owner, 10L).status shouldBe ContentStatus.DRAFT
+        }
+
+        test("소유자가 아니면 NOT_CONTENT_OWNER 예외가 발생한다") {
+            givenContent(content())
+            givenChannel()
+
+            shouldThrow<BusinessException> { service.getContentForOwner(stranger, 10L) }
+                .errorCode shouldBe ContentErrorCode.NOT_CONTENT_OWNER
+        }
+
+        test("삭제되었거나 없는 콘텐츠는 CONTENT_NOT_FOUND 예외가 발생한다") {
+            every { contentRepository.findByIdAndStatusNot(10L, ContentStatus.DELETED) } returns null
+
+            shouldThrow<BusinessException> { service.getContentForOwner(owner, 10L) }
+                .errorCode shouldBe ContentErrorCode.CONTENT_NOT_FOUND
+        }
+    }
 })

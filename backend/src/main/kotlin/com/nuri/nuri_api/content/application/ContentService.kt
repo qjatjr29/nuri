@@ -18,6 +18,7 @@ import java.time.Clock
 import java.time.Instant
 
 @Service
+@Transactional
 class ContentService(
     private val contentRepository: ContentRepository,
     private val channelService: ChannelService,
@@ -25,7 +26,6 @@ class ContentService(
     private val clock: Clock,
 ) {
 
-    @Transactional
     fun createContent(requesterId: Long, command: CreateContentCommand): ContentInfo {
         verifyChannelOwner(requesterId, command.channelId)
 
@@ -38,14 +38,12 @@ class ContentService(
         return ContentInfo.from(contentRepository.save(content))
     }
 
-    @Transactional
     fun updateContent(requesterId: Long, contentId: Long, command: UpdateContentCommand): ContentInfo {
         val content = getOwnedContent(requesterId, contentId)
         content.updateInfo(command.title, command.description)
         return ContentInfo.from(content)
     }
 
-    @Transactional
     fun publishContent(requesterId: Long, contentId: Long): ContentInfo {
         val content = getOwnedContent(requesterId, contentId)
 
@@ -65,7 +63,6 @@ class ContentService(
         return ContentInfo.from(content)
     }
 
-    @Transactional
     fun deleteContent(requesterId: Long, contentId: Long) {
         getOwnedContent(requesterId, contentId).delete()
     }
@@ -75,6 +72,10 @@ class ContentService(
         contentRepository.findByIdAndStatus(contentId, ContentStatus.PUBLISHED)
             ?.let(ContentInfo::from)
             ?: throw BusinessException(ContentErrorCode.CONTENT_NOT_FOUND)
+
+    @Transactional(readOnly = true)
+    fun getContentForOwner(requesterId: Long, contentId: Long): ContentInfo =
+        ContentInfo.from(getOwnedContent(requesterId, contentId))
 
     @Transactional(readOnly = true)
     fun getPublishedContentsByChannel(channelId: Long, page: Int, size: Int): ContentSlice {
